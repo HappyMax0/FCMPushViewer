@@ -40,4 +40,37 @@
         mtalk.google.com
     </string>
     <string name="help_copyright_statement_google">Google, Firebase Cloud Messaging, FCM, Android are trademarks of Google Inc.</string>
+    <string name="detail_title">App Details</string>
+    <string name="detail_system_app">System App</string>
+    <string name="detail_push_fcm">FCM Push</string>
+    <string name="detail_push_fcm_supported_desc">This app integrates Google Firebase Cloud Messaging (FCM).</string>
+    <string name="detail_push_fcm_unsupported_desc">No FCM push component was detected in this app.</string>
+    <string name="detail_push_supported">Supported</string>
+    <string name="detail_push_unsupported">Not Supported</string>
+    <string name="detail_section_actions">Quick Actions</string>
+    <string name="detail_action_battery">Battery Settings</string>
+    <string name="detail_action_battery_desc">Configure Unrestricted, Optimized, or Restricted usage</string>
+    <string name="detail_action_store_review">Review on App Store</string>
+    <string name="detail_action_store_review_desc">Request FCM push support (copies a review template)</string>
+    <string name="detail_action_app_info">App Info</string>
+    <string name="detail_action_app_info_desc">Open system app details page</string>
+    <string name="detail_review_template">Please consider supporting Google FCM (Firebase Cloud Messaging) push notifications for better reliability and lower battery usage. Thank you!</string>
+    <string name="detail_review_copied_toast">Review template copied. Paste it in the app store.</string>
+    <string name="detail_open_store_failed_toast">Unable to open app store</string>
+    <string name="detail_open_settings_failed_toast">Unable to open system settings</string>
+    <string name="detail_section_oem_push">Manufacturer Push Support</string>
+    <string name="detail_push_huawei">Huawei Push</string>
+    <string name="detail_push_mipush">MiPush</string>
+    <string name="detail_push_oppo">OPPO Push</string>
+    <string name="detail_push_vivo">vivo Push</string>
+    <string name="detail_push_honor">Honor Push</string>
+    <string name="detail_push_meizu">Meizu Push</string>
+    <string name="list_loading_apps">Scanning installed apps…</string>
+    <string name="detail_placeholder_title">Select an App</string>
+    <string name="detail_placeholder_desc">Tap an app from the list to inspect FCM and manufacturer push support.</string>
+    <string name="pane_drag_handle_desc">Drag to switch between list, split, and detail views</string>
+    <string name="pane_mode_list">List View</string>
+    <string name="pane_mode_split">Split View</string>
+    <string name="pane_mode_detail">Detail View</string>
+    <string name="fast_scroll_desc">Quick alphabetical scroll</string>
 </resources>

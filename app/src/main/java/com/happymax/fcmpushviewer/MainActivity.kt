@@ -56,20 +56,31 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.happymax.fcmpushviewer.ui.theme.FCMPushViewerTheme
 import kotlinx.serialization.Serializable
 import androidx.compose.ui.graphics.Color
 import android.net.Uri
 import android.provider.Settings
 import android.util.Log
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -83,6 +94,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -104,6 +116,9 @@ object Search
 
 @Serializable
 object Help
+
+@Serializable
+data class AppDetail(val packageName: String)
 
 class MainActivity : ComponentActivity() {
 
@@ -163,17 +178,19 @@ fun NavBase(){
             // 获取 Parent 路由或当前导航图的 ViewModel
             val viewModel: AppListViewModel = viewModel(viewModelStoreOwner = backStackEntry)
 
-            AppListScreen(onItemClick = { packageName -> val intent = Intent()
-                intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                intent.setData(Uri.parse("package:" + packageName))
-                context.startActivity(intent)
-            }, onFloatButtonClick = {
-                val intent = Intent(context, FCMActivity::class.java)
-                context.startActivity(intent)
-            },
+            AdaptiveMainScreen(
+                viewModel = viewModel,
+                onNavigateToDetail = { packageName ->
+                    navController.navigate(route = AppDetail(packageName))
+                },
+                onFloatButtonClick = {
+                    val intent = Intent(context, FCMActivity::class.java)
+                    context.startActivity(intent)
+                },
                 onSearchClick = { navController.navigate(route = Search) },
                 onHelpItemClick = { navController.navigate(route = Help) },
-                viewModel) }
+            )
+        }
 
         composable<Search> { backStackEntry ->
             // 同样获取刚才那个页面的 ViewModel (取决于你的导航层级)
@@ -182,13 +199,29 @@ fun NavBase(){
                 navController.getBackStackEntry(Main)
             }
             val viewModel: AppListViewModel = viewModel(viewModelStoreOwner = parentEntry)
-            SearchPage(onItemClick = { packageName -> val intent = Intent()
-                intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                intent.setData(Uri.parse("package:" + packageName))
-                context.startActivity(intent)
+            SearchPage(onItemClick = { packageName ->
+                viewModel.selectPackage(packageName)
+                navController.navigate(route = AppDetail(packageName))
             },
                 { navController.popBackStack() },
                 viewModel) }
+
+        composable<AppDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<AppDetail>()
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(Main)
+            }
+            val viewModel: AppListViewModel = viewModel(viewModelStoreOwner = parentEntry)
+            val appList by viewModel.appList.collectAsStateWithLifecycle()
+            val appInfo = remember(appList, route.packageName) {
+                appList.find { it.packageName == route.packageName }
+            }
+            AppDetailScreen(
+                packageName = route.packageName,
+                initialAppInfo = appInfo,
+                onBackBtnPressed = { navController.popBackStack() },
+            )
+        }
 
         composable<Help> { HelpPage(onBackBtnPressed = { navController.popBackStack() }) }
     }
@@ -252,18 +285,31 @@ fun SimpleSearchBar(
             expanded = expanded,
             onExpandedChange = { expanded = it },
         ) {
-            // Show search results in a lazy column for better performance
-            Column {
-                // 使用 Spacer 手动空行
-                Spacer(modifier = Modifier.height(20.dp))
-
-                LazyVerticalGrid(// 🌟 核心：设置最小宽度为 150.dp，系统自动决定列数
-                    columns = GridCells.Adaptive(minSize = 360.dp)
+            // Show search results in a lazy grid with alphabetical fast scrollbar
+            val searchGridState = rememberLazyGridState()
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyVerticalGrid(
+                    state = searchGridState,
+                    columns = GridCells.Adaptive(minSize = 360.dp),
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(count = resultList.size) { index ->
-                        ShowAppInfo(resultList[index], { appInfo -> onItemClick(appInfo.packageName) })
+                    items(
+                        items = resultList,
+                        key = { it.packageName },
+                    ) { item ->
+                        ShowAppInfo(
+                            appInfo = item,
+                            onClick = { appInfo -> onItemClick(appInfo.packageName) },
+                            modifier = Modifier.animateItem(),
+                        )
                     }
                 }
+                AlphabetFastScrollbar(
+                    items = resultList,
+                    gridState = searchGridState,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                )
             }
         }
     }
@@ -271,7 +317,14 @@ fun SimpleSearchBar(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
-fun AppListScreen(onItemClick: (String) -> Unit ={} , onFloatButtonClick: () -> Unit = {}, onSearchClick: () -> Unit = {}, onHelpItemClick: () -> Unit = {}, viewModel: AppListViewModel = viewModel()){
+fun AppListScreen(
+    onItemClick: (String) -> Unit = {},
+    onFloatButtonClick: () -> Unit = {},
+    onSearchClick: () -> Unit = {},
+    onHelpItemClick: () -> Unit = {},
+    viewModel: AppListViewModel = viewModel(),
+    selectedPackageName: String? = null,
+) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     val context = LocalContext.current
     val sharedPreferences = context.getSharedPreferences("settings", MODE_PRIVATE)
@@ -280,8 +333,14 @@ fun AppListScreen(onItemClick: (String) -> Unit ={} , onFloatButtonClick: () -> 
     var menuExpanded by remember { mutableStateOf(false) }
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val fullAppList: List<AppInfo> by viewModel.appList.collectAsStateWithLifecycle()
-    val appList = fullAppList
-        .filter { (!it.systemApp || (it.systemApp && showSystemApp)) && (it.supportFCM || it.supportFCM != showNotSupportedApp) }
+    val appList = remember(fullAppList, showSystemApp, showNotSupportedApp) {
+        fullAppList.filter {
+            (!it.systemApp || (it.systemApp && showSystemApp)) &&
+                (it.supportFCM || it.supportFCM != showNotSupportedApp)
+        }
+    }
+    val gridState = rememberLazyGridState()
+    val pullToRefreshState = rememberPullToRefreshState()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -378,21 +437,69 @@ fun AppListScreen(onItemClick: (String) -> Unit ={} , onFloatButtonClick: () -> 
             onRefresh = {
                 viewModel.loadData()
             },
+            state = pullToRefreshState,
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullToRefreshState,
+                    isRefreshing = isRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding) // 确保内容避开 TopAppBar 和 BottomBar
         ) {
-            Column {
-                // 使用 Spacer 手动空行
-                Spacer(modifier = Modifier.height(20.dp))
+            Column(modifier = Modifier.fillMaxSize()) {
+                MaterialYouRefreshBar(visible = isRefreshing && fullAppList.isNotEmpty())
 
-                LazyVerticalGrid(// 🌟 核心：设置最小宽度为 150.dp，系统自动决定列数
-                    columns = GridCells.Adaptive(minSize = 360.dp)
-                ) {
-                    items(appList) { item ->
-                        ShowAppInfo(item, onClick = { item ->
-                            onItemClick(item.packageName)
-                        })
+                AnimatedContent(
+                    targetState = isRefreshing && fullAppList.isEmpty(),
+                    transitionSpec = {
+                        fadeIn(tween(260)) togetherWith fadeOut(tween(180))
+                    },
+                    label = "appListLoadingTransition",
+                    modifier = Modifier.fillMaxSize(),
+                ) { showSkeleton ->
+                    if (showSkeleton) {
+                        MaterialYouAppListLoadingSkeleton()
+                    } else {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            LazyVerticalGrid(
+                                state = gridState,
+                                columns = GridCells.Adaptive(minSize = 360.dp),
+                                contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp),
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                items(
+                                    items = appList,
+                                    key = { it.packageName },
+                                ) { item ->
+                                    ShowAppInfo(
+                                        appInfo = item,
+                                        selected = item.packageName == selectedPackageName,
+                                        onClick = { clicked ->
+                                            onItemClick(clicked.packageName)
+                                        },
+                                        modifier = Modifier.animateItem(
+                                            fadeInSpec = tween(220),
+                                            placementSpec = spring(
+                                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                                stiffness = Spring.StiffnessMediumLow,
+                                            ),
+                                            fadeOutSpec = tween(160),
+                                        ),
+                                    )
+                                }
+                            }
+
+                            AlphabetFastScrollbar(
+                                items = appList,
+                                gridState = gridState,
+                                modifier = Modifier.align(Alignment.CenterEnd),
+                            )
+                        }
                     }
                 }
             }
@@ -401,7 +508,26 @@ fun AppListScreen(onItemClick: (String) -> Unit ={} , onFloatButtonClick: () -> 
 }
 
 @Composable
-fun ShowAppInfo(appInfo: AppInfo, onClick:(AppInfo) -> Unit, modifier: Modifier = Modifier) {
+fun ShowAppInfo(
+    appInfo: AppInfo,
+    onClick: (AppInfo) -> Unit,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+) {
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        },
+        animationSpec = tween(200),
+        label = "appCardContainerColor",
+    )
+    val border = if (selected) {
+        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
+    } else {
+        null
+    }
 
     // 使用 Card 或 Surface 来自动处理圆角和深色模式背景
     Card(
@@ -411,9 +537,10 @@ fun ShowAppInfo(appInfo: AppInfo, onClick:(AppInfo) -> Unit, modifier: Modifier 
             .clip(RoundedCornerShape(24.dp))
             .clickable { onClick(appInfo) }, // 左右外边距
         shape = RoundedCornerShape(24.dp), // 设置较大的圆角
+        border = border,
         colors = CardDefaults.cardColors(
             // 关键：容器颜色会自动随系统深/浅色模式切换
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            containerColor = containerColor
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp) // 如果不需要阴影可以设为0
     ){
@@ -434,22 +561,20 @@ fun ShowAppInfo(appInfo: AppInfo, onClick:(AppInfo) -> Unit, modifier: Modifier 
                         Row{
                             Text(
                                 text = appInfo.appName,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = modifier
+                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                             )
                             // 这个 Spacer 会占据所有剩余空间
                             Spacer(modifier = Modifier.weight(1f))
                             if(appInfo.supportFCM)
                                 Icon(painterResource(R.drawable.cloud_done_24px),
                                     contentDescription = stringResource(R.string.shortcut_shortlabel_GcmDiagnostics),
-                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     modifier=Modifier.padding(4.dp, 4.dp, 10.dp, 4.dp))
                         }
 
                         Text(
                             text = appInfo.packageName,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = modifier,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     }
@@ -465,9 +590,11 @@ fun drawableToBitmap(drawable: Drawable): Bitmap {
         return drawable.bitmap
     }
 
+    val width = drawable.intrinsicWidth.takeIf { it > 0 } ?: 1
+    val height = drawable.intrinsicHeight.takeIf { it > 0 } ?: 1
     val bitmap = Bitmap.createBitmap(
-        drawable.intrinsicWidth,
-        drawable.intrinsicHeight,
+        width,
+        height,
         Bitmap.Config.ARGB_8888
     )
     val canvas = Canvas(bitmap)

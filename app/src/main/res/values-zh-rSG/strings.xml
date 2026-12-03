@@ -39,4 +39,37 @@
         mtalk.google.com
     </string>
     <string name="help_copyright_statement_google">Google, Firebase Cloud Messaging, FCM, Android为Google公司的商标</string>
+    <string name="detail_title">应用详情</string>
+    <string name="detail_system_app">系统应用</string>
+    <string name="detail_push_fcm">FCM 推送</string>
+    <string name="detail_push_fcm_supported_desc">该应用已接入 Google FCM 推送服务。</string>
+    <string name="detail_push_fcm_unsupported_desc">未在该应用中检测到 Google FCM 推送组件。</string>
+    <string name="detail_push_supported">支持</string>
+    <string name="detail_push_unsupported">不支持</string>
+    <string name="detail_section_actions">快捷操作</string>
+    <string name="detail_action_battery">电池设置</string>
+    <string name="detail_action_battery_desc">设置无限制、优化或限制后台用电</string>
+    <string name="detail_action_store_review">前往应用商店评论</string>
+    <string name="detail_action_store_review_desc">添加评论，要求支持 FCM 推送（将自动复制评论模板）</string>
+    <string name="detail_action_app_info">应用系统设置</string>
+    <string name="detail_action_app_info_desc">打开系统应用信息页面</string>
+    <string name="detail_review_template">希望支持 Google FCM 推送，以提升通知及时性并降低后台耗电，谢谢！</string>
+    <string name="detail_review_copied_toast">已复制评论模板，请在应用商店粘贴发布</string>
+    <string name="detail_open_store_failed_toast">无法打开应用商店</string>
+    <string name="detail_open_settings_failed_toast">无法打开系统设置</string>
+    <string name="detail_section_oem_push">厂商推送支持</string>
+    <string name="detail_push_huawei">华为 Push</string>
+    <string name="detail_push_mipush">MiPush (小米推送)</string>
+    <string name="detail_push_oppo">OPPO Push</string>
+    <string name="detail_push_vivo">vivo Push</string>
+    <string name="detail_push_honor">荣耀 Push</string>
+    <string name="detail_push_meizu">魅族 Push</string>
+    <string name="list_loading_apps">正在扫描已安装应用…</string>
+    <string name="detail_placeholder_title">选择应用</string>
+    <string name="detail_placeholder_desc">点击左侧列表中的任意应用，查看 FCM 与厂商推送支持详情。</string>
+    <string name="pane_drag_handle_desc">拖动切换纯列表、分屏或纯详情视图</string>
+    <string name="pane_mode_list">纯列表</string>
+    <string name="pane_mode_split">分屏显示</string>
+    <string name="pane_mode_detail">纯详情</string>
+    <string name="fast_scroll_desc">快速首字母滚动条</string>
 </resources>

@@ -38,4 +38,37 @@
         mtalk.google.com
     </string>
     <string name="help_copyright_statement_google">Google, Firebase Cloud Messaging, FCM, Android為Google公司的商標</string>
+    <string name="detail_title">應用詳情</string>
+    <string name="detail_system_app">系統應用</string>
+    <string name="detail_push_fcm">FCM 推送</string>
+    <string name="detail_push_fcm_supported_desc">此應用已接入 Google FCM 推送服務。</string>
+    <string name="detail_push_fcm_unsupported_desc">未在此應用中偵測到 Google FCM 推送組件。</string>
+    <string name="detail_push_supported">支援</string>
+    <string name="detail_push_unsupported">不支援</string>
+    <string name="detail_section_actions">快捷操作</string>
+    <string name="detail_action_battery">電池設定</string>
+    <string name="detail_action_battery_desc">設定無限制、優化或限制背景用電</string>
+    <string name="detail_action_store_review">前往應用商店評論</string>
+    <string name="detail_action_store_review_desc">添加評論，要求支援 FCM 推送（將自動複製評論範本）</string>
+    <string name="detail_action_app_info">應用系統設定</string>
+    <string name="detail_action_app_info_desc">開啟系統應用程式資訊頁面</string>
+    <string name="detail_review_template">希望支援 Google FCM 推送，以提升通知即時性並降低背景耗電，謝謝！</string>
+    <string name="detail_review_copied_toast">已複製評論範本，請在應用商店貼上發布</string>
+    <string name="detail_open_store_failed_toast">無法開啟應用商店</string>
+    <string name="detail_open_settings_failed_toast">無法開啟系統設定</string>
+    <string name="detail_section_oem_push">廠商推送支援</string>
+    <string name="detail_push_huawei">華為 Push</string>
+    <string name="detail_push_mipush">MiPush (小米推送)</string>
+    <string name="detail_push_oppo">OPPO Push</string>
+    <string name="detail_push_vivo">vivo Push</string>
+    <string name="detail_push_honor">榮耀 Push</string>
+    <string name="detail_push_meizu">魅族 Push</string>
+    <string name="list_loading_apps">正在掃描已安裝應用…</string>
+    <string name="detail_placeholder_title">選擇應用</string>
+    <string name="detail_placeholder_desc">點擊左側列表中的任意應用，檢視 FCM 與廠商推送支援詳情。</string>
+    <string name="pane_drag_handle_desc">拖曳切換純列表、分屏或純詳情檢視</string>
+    <string name="pane_mode_list">純列表</string>
+    <string name="pane_mode_split">分屏顯示</string>
+    <string name="pane_mode_detail">純詳情</string>
+    <string name="fast_scroll_desc">快速首字母滾動條</string>
 </resources>
