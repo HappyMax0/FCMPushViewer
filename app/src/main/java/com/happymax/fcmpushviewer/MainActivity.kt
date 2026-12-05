@@ -71,7 +71,11 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
@@ -99,7 +103,9 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
@@ -118,6 +124,9 @@ object Search
 object Help
 
 @Serializable
+data class HelpDetail(val topicId: String)
+
+@Serializable
 data class AppDetail(val packageName: String)
 
 class MainActivity : ComponentActivity() {
@@ -127,8 +136,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            FCMPushViewerTheme{
-                NavBase()
+            FCMPushViewerTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    NavBase()
+                }
             }
         }
     }
@@ -147,33 +161,38 @@ class MainActivity : ComponentActivity() {
 fun NavBase(){
     val navController = rememberNavController()
     val context = LocalContext.current
-    NavHost(navController = navController,
+    NavHost(
+        navController = navController,
         startDestination = Main,
-        // 整个 NavHost 的全局动画配置
+        // Material 3 预见式返回与页面切换动画（Navigation Compose 2.8+ 自动在 Android 14+ 跟随手势进度，低版本平滑降级）
         enterTransition = {
             slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = tween(500)
-            )
+                towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                animationSpec = tween(320),
+            ) + fadeIn(animationSpec = tween(240))
         },
         exitTransition = {
             slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = tween(500)
-            )
+                towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                animationSpec = tween(320),
+                targetOffset = { it / 4 },
+            ) + fadeOut(animationSpec = tween(200))
         },
         popEnterTransition = {
-            slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Right,
-                animationSpec = tween(500)
-            )
+            scaleIn(
+                initialScale = 0.94f,
+                transformOrigin = TransformOrigin(0.5f, 0.5f),
+                animationSpec = tween(300),
+            ) + fadeIn(animationSpec = tween(260))
         },
         popExitTransition = {
-            slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Right,
-                animationSpec = tween(500)
-            )
-        }) {
+            scaleOut(
+                targetScale = 0.90f,
+                transformOrigin = TransformOrigin(0.5f, 0.5f),
+                animationSpec = tween(300),
+            ) + fadeOut(animationSpec = tween(250))
+        },
+    ) {
         composable<Main> { backStackEntry ->
             // 获取 Parent 路由或当前导航图的 ViewModel
             val viewModel: AppListViewModel = viewModel(viewModelStoreOwner = backStackEntry)
@@ -223,7 +242,22 @@ fun NavBase(){
             )
         }
 
-        composable<Help> { HelpPage(onBackBtnPressed = { navController.popBackStack() }) }
+        composable<Help> {
+            HelpPage(
+                onBackBtnPressed = { navController.popBackStack() },
+                onTopicClick = { topic ->
+                    navController.navigate(route = HelpDetail(topic.id))
+                },
+            )
+        }
+
+        composable<HelpDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<HelpDetail>()
+            HelpDetailPage(
+                topicId = route.topicId,
+                onBackBtnPressed = { navController.popBackStack() },
+            )
+        }
     }
 }
 
@@ -270,7 +304,13 @@ fun SimpleSearchBar(
                         // expanded = false
                     },
                     expanded = expanded,
-                    onExpandedChange = { expanded = it },
+                    onExpandedChange = { isExpanded ->
+                        val wasExpanded = expanded
+                        expanded = isExpanded
+                        if (wasExpanded && !isExpanded) {
+                            onBackBtnPressed()
+                        }
+                    },
                     placeholder = { Text(stringResource(R.string.toolbar_search)) },
                     leadingIcon =  { IconButton(onClick = { onBackBtnPressed() }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.toolbar_back))
@@ -283,7 +323,13 @@ fun SimpleSearchBar(
                 )
             },
             expanded = expanded,
-            onExpandedChange = { expanded = it },
+            onExpandedChange = { isExpanded ->
+                val wasExpanded = expanded
+                expanded = isExpanded
+                if (wasExpanded && !isExpanded) {
+                    onBackBtnPressed()
+                }
+            },
         ) {
             // Show search results in a lazy grid with alphabetical fast scrollbar
             val searchGridState = rememberLazyGridState()
@@ -555,16 +601,31 @@ fun ShowAppInfo(
                             modifier = Modifier
                                 .width(60.dp)
                                 .height(60.dp)
-                                .padding(10.dp))
+                                .padding(10.dp)
+                                .alpha(if (appInfo.isDisabled) 0.55f else 1f))
                     Column(modifier = Modifier
                         .align(Alignment.CenterVertically)) {
-                        Row{
+                        Row(verticalAlignment = Alignment.CenterVertically){
                             Text(
                                 text = appInfo.appName,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
-                            // 这个 Spacer 会占据所有剩余空间
-                            Spacer(modifier = Modifier.weight(1f))
+                            if (appInfo.isDisabled) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_app_disabled_24),
+                                    contentDescription = stringResource(R.string.app_status_disabled),
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(
+                                        start = 4.dp,
+                                        top = 4.dp,
+                                        end = if (appInfo.supportFCM) 2.dp else 10.dp,
+                                        bottom = 4.dp,
+                                    ),
+                                )
+                            }
                             if(appInfo.supportFCM)
                                 Icon(painterResource(R.drawable.cloud_done_24px),
                                     contentDescription = stringResource(R.string.shortcut_shortlabel_GcmDiagnostics),
@@ -610,81 +671,6 @@ fun SearchPage(onItemClick: (String) -> Unit ={} , onBackBtnPressed: () -> Unit 
 
     SimpleSearchBar(fullAppList, onItemClick, onBackBtnPressed)
 
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun HelpPage(onBackBtnPressed:()->Unit = {}){
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
-
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(id = R.string.toolbar_help))
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer // 滚动后也不变色
-                ),
-                navigationIcon = {
-                    IconButton(onClick = { onBackBtnPressed() }) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.toolbar_back))
-                    }
-                },
-                scrollBehavior = scrollBehavior)
-        }
-    ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).
-        verticalScroll(rememberScrollState()) // 使内容可滚动
-        ){
-            //Text(stringResource(R.string.help_text), modifier = Modifier.padding(20.dp))
-            // 使用 Spacer 手动空行
-            Spacer(modifier = Modifier.height(20.dp))
-
-            HelpTitle(R.string.help_whatsfcm)
-            HelpDescription(R.string.help_whatsfcm_description)
-
-            HelpTitle(R.string.help_user_guide)
-            HelpDescription(R.string.help_user_guide_1)
-            HelpDescription(R.string.help_user_guide_2)
-            HelpDescription(R.string.help_user_guide_3)
-            HelpDescription(R.string.help_user_guide_4)
-
-            Spacer(modifier = Modifier.weight(1f)) // 对应 layout_alignParentBottom 的效果
-
-            // 底部版权声明
-            Text(
-                text = stringResource(R.string.help_copyright_statement_google),
-                fontSize = 12.sp,
-                color = Color.Gray,
-                modifier = Modifier
-                    .padding(vertical = 20.dp, horizontal = 25.dp)
-                    .align(Alignment.CenterHorizontally)
-            )
-        }
-    }
-}
-
-// 封装一个通用的标题样式
-@Composable
-fun HelpTitle(textRes: Int) {
-    Text(
-        text = stringResource(textRes),
-        fontSize = 20.sp,
-        modifier = Modifier.padding(vertical = 5.dp, horizontal = 25.dp)
-    )
-}
-
-// 封装一个通用的描述正文样式
-@Composable
-fun HelpDescription(textRes: Int) {
-    Text(
-        text = stringResource(textRes),
-        fontSize = 16.sp,
-        modifier = Modifier.padding(vertical = 20.dp, horizontal = 25.dp)
-    )
 }
 
 @Preview

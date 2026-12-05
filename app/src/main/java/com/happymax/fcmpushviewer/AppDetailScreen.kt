@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
@@ -80,6 +81,7 @@ private data class AppHeaderMetadata(
     val packageName: String,
     val icon: Bitmap?,
     val isSystemApp: Boolean,
+    val isDisabled: Boolean = false,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,6 +103,7 @@ fun AppDetailScreen(
                     packageName = initialAppInfo.packageName,
                     icon = initialAppInfo.icon,
                     isSystemApp = initialAppInfo.systemApp,
+                    isDisabled = initialAppInfo.isDisabled,
                 )
             } else {
                 AppHeaderMetadata(
@@ -331,7 +334,8 @@ private fun AppHeaderCard(header: AppHeaderMetadata) {
                     contentDescription = header.appName,
                     modifier = Modifier
                         .size(64.dp)
-                        .clip(RoundedCornerShape(16.dp)),
+                        .clip(RoundedCornerShape(16.dp))
+                        .alpha(if (header.isDisabled) 0.55f else 1f),
                 )
             } else {
                 Surface(
@@ -362,25 +366,73 @@ private fun AppHeaderCard(header: AppHeaderMetadata) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = header.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (header.isSystemApp) {
+                val context = LocalContext.current
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            copyPackageNameToClipboard(context, header.packageName)
+                        }
+                        .padding(vertical = 2.dp, horizontal = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = header.packageName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_content_copy_24),
+                        contentDescription = stringResource(R.string.detail_copy_package_desc),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+                if (header.isSystemApp || header.isDisabled) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(R.string.detail_system_app),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
+                        if (header.isSystemApp) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.detail_system_app),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                        if (header.isDisabled) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.errorContainer,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_app_disabled_24),
+                                        contentDescription = stringResource(R.string.app_status_disabled),
+                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.app_status_disabled),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -696,15 +748,27 @@ private fun loadAppHeaderMetadata(
         val drawable = appInfo.loadIcon(pm)
         val icon = drawable?.let { drawableToBitmap(it) }
         val isSystemApp = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+        val isDisabled = !appInfo.enabled
         AppHeaderMetadata(
             appName = appName,
             packageName = packageName,
             icon = icon,
             isSystemApp = isSystemApp,
+            isDisabled = isDisabled,
         )
     } catch (_: Exception) {
         null
     }
+}
+
+fun copyPackageNameToClipboard(context: Context, packageName: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    clipboard?.setPrimaryClip(ClipData.newPlainText("package_name", packageName))
+    Toast.makeText(
+        context,
+        context.getString(R.string.detail_package_copied_toast, packageName),
+        Toast.LENGTH_SHORT,
+    ).show()
 }
 
 fun openAppBatterySettings(context: Context, packageName: String) {

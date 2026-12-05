@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -56,27 +57,47 @@ class AppListViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun getAppList(): List<AppInfo>{
-        val appList:ArrayList<AppInfo> = ArrayList<AppInfo>()
+        val appList: ArrayList<AppInfo> = ArrayList()
         val packageManager = context.packageManager
-        for (packageInfo in packageManager.getInstalledPackages(PackageManager.GET_RECEIVERS)) {
+        val flags = PackageManager.GET_RECEIVERS or
+            PackageManager.MATCH_DISABLED_COMPONENTS or
+            PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
+        val packages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(flags.toLong()))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getInstalledPackages(flags)
+        }
 
-            if (packageInfo.receivers != null) {
+        for (packageInfo in packages) {
+            val applicationInfo = packageInfo.applicationInfo ?: continue
+            val isSystemApp = (applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            val receivers = packageInfo.receivers
+            if (receivers != null || !isSystemApp) {
                 var supportFCM = false
-                for (receiverInfo in packageInfo.receivers) {
-                    if (packageInfo.applicationInfo != null && PushSupportDetector.isFcmReceiver(receiverInfo.name)) {
-                        supportFCM = true
-                        break
+                if (receivers != null) {
+                    for (receiverInfo in receivers) {
+                        if (PushSupportDetector.isFcmReceiver(receiverInfo.name)) {
+                            supportFCM = true
+                            break
+                        }
                     }
                 }
 
-                val appName = packageInfo.applicationInfo!!.loadLabel(packageManager).toString()
+                val appName = applicationInfo.loadLabel(packageManager).toString()
                 val packageName = packageInfo.packageName
-                var icon:Drawable? = packageInfo.applicationInfo!!.loadIcon(packageManager);
-                val isSystemApp = (packageInfo.applicationInfo!!.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                val appInfo = AppInfo(appName, packageName, if (icon!=null) drawableToBitmap(icon) else null, isSystemApp, supportFCM)
+                val icon: Drawable? = applicationInfo.loadIcon(packageManager)
+                val isDisabled = !applicationInfo.enabled
+                val appInfo = AppInfo(
+                    appName = appName,
+                    packageName = packageName,
+                    icon = if (icon != null) drawableToBitmap(icon) else null,
+                    systemApp = isSystemApp,
+                    supportFCM = supportFCM,
+                    isDisabled = isDisabled,
+                )
                 appList.add(appInfo)
             }
-
         }
         return sortAppsAlphabetically(appList)
     }

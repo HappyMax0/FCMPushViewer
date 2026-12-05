@@ -1,6 +1,6 @@
 package com.happymax.fcmpushviewer
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 enum class SplitPaneMode {
@@ -106,6 +107,7 @@ fun AdaptiveMainScreen(
                 )
             }
             var isDragging by remember { mutableStateOf(false) }
+            var isPredictiveBackActive by remember { mutableStateOf(false) }
             var lastDeltaPx by remember { mutableFloatStateOf(0f) }
             var dragTargetMode by remember { mutableStateOf(paneMode) }
 
@@ -134,7 +136,7 @@ fun AdaptiveMainScreen(
 
             // Keep animatable synced if paneMode restored after configuration change
             LaunchedEffect(paneMode) {
-                if (!isDragging) {
+                if (!isDragging && !isPredictiveBackActive) {
                     val expected = when (paneMode) {
                         SplitPaneMode.PURE_LIST -> 1f
                         SplitPaneMode.SPLIT -> savedSplitFraction
@@ -146,8 +148,22 @@ fun AdaptiveMainScreen(
                 }
             }
 
-            BackHandler(enabled = paneMode == SplitPaneMode.PURE_DETAIL) {
-                animateToMode(SplitPaneMode.SPLIT)
+            // 折叠屏纯详情模式下的预见式返回动画（Android 14+ 跟手实时预览列表滑入，Android 8-13 平滑回退分屏）
+            PredictiveBackHandler(enabled = paneMode == SplitPaneMode.PURE_DETAIL) { progress ->
+                isPredictiveBackActive = true
+                try {
+                    val targetSplit = savedSplitFraction.coerceIn(0.34f, 0.66f)
+                    progress.collect { backEvent ->
+                        leftFractionAnim.snapTo((targetSplit * backEvent.progress).coerceIn(0f, targetSplit))
+                    }
+                    isPredictiveBackActive = false
+                    animateToMode(SplitPaneMode.SPLIT)
+                } catch (e: CancellationException) {
+                    isPredictiveBackActive = false
+                    coroutineScope.launch {
+                        leftFractionAnim.animateTo(0f, animationSpec = springSpec)
+                    }
+                }
             }
 
             val handleWidthDp by animateDpAsState(

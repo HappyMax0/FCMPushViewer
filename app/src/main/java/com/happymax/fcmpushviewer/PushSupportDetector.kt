@@ -204,7 +204,8 @@ object PushSupportDetector {
             PackageManager.GET_PROVIDERS or
             PackageManager.GET_META_DATA or
             PackageManager.GET_PERMISSIONS or
-            PackageManager.MATCH_DISABLED_COMPONENTS
+            PackageManager.MATCH_DISABLED_COMPONENTS or
+            PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 packageManager.getPackageInfo(

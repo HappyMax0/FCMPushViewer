@@ -16,4 +16,5 @@ data class AppInfo(
     val systemApp: Boolean,
     val supportFCM: Boolean,
     val initialLetter: String = AppAlphabetIndex.resolveInitialLetter(appName),
+    val isDisabled: Boolean = false,
 )

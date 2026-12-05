@@ -2,33 +2,31 @@
     <string name="app_name">FCM Viewer</string>
     <string name="dialog_title_error">Error</string>
     <string name="dialog_btn_ok">OK</string>
-    <string name="dialog_msg_missing_gms">Please make sure your device has Google Play services installed</string>
+    <string name="dialog_msg_missing_gms">Please make sure Google Play services is installed on your device</string>
     <string name="toolbar_search">Search</string>
     <string name="toolbar_exitSearch">Close</string>
     <string name="toolbar_more">More</string>
     <string name="toolbar_help">Help</string>
     <string name="toolbar_back">Back</string>
-    <string name="toolbar_openGcmDiagnostics">FCM Diagnostics</string>
-    <string name="toolbar_showSystemApp">Show System App</string>
-    <string name="toolbar_showUnsupportApp">Show Unsupported App</string>
+    <string name="toolbar_openGcmDiagnostics">Open FCM Diagnostics</string>
+    <string name="toolbar_showSystemApp">Show System Apps</string>
+    <string name="toolbar_showUnsupportApp">Show Unsupported Apps</string>
     <string name="shortcut_shortlabel_GcmDiagnostics">FCM</string>
     <string name="shortcut_longlabel_GcmDiagnostics">FCM Diagnostics</string>
     <string name="shortcut_disable_GcmDiagnostics">FCM Unavailable</string>
-    <string name="help_text">This APP can check which applications installed by users and system applications support Google FCM push, and can open the FCM system log page to view FCM connection status and application push records. \n
-        After successfully connected to the FCM server, you also need to enable the auto-start permission of applications that support FCM \n
-        (Customized roms in Mainland of China, except for a few whitelisted apps such as WeChat, will restrict application auto-start by default, and global version systems will not restrict it by default). \n
-        You can click the application label in the list to enter the system application information page, click the \"Battery\" option, and make sure the status is \"Optimization\". \n
-        When the status is \"Restricted\", FCM will not be able to pull up the application to push notification. This is FCM Determined by the principle, when a notification comes, FCM will broadcast and pull up the pop-up notification of the corresponding application. \n
-        If the application is developed according to the specifications, when no message comes, the application will enter the cache in the background and will not consume a lot of power. \n
-        Apps with cloud icons in the list support Google FCM push notifications.
+    <string name="help_text">This app checks which user and system apps support Google FCM push notifications, and lets you open the FCM system diagnostics page to inspect FCM connection status and push logs.\n
+        After connecting to the FCM server, make sure auto-start permission is enabled for FCM-supported apps\n
+        (Mainland China custom ROMs restrict auto-start by default for most apps except a few whitelisted ones such as WeChat, whereas global Android systems generally do not restrict background execution by default).\n
+        You can tap an app in the list to open its Battery settings and make sure it is set to \"Optimized\". When set to \"Restricted\", FCM cannot wake the app to show notifications. By design, FCM broadcasts a wake-up signal when a notification arrives; well-behaved apps remain cached in the background when idle and consume very little battery.\n
+        Apps with a cloud icon in the list support Google FCM push notifications.
     </string>
-    <string name="help_whatsfcm">What\'s FCM?</string>
-    <string name="help_whatsfcm_description">Firebase Cloud Messaging (FCM) push service is a unified notification push service on the Android platform provided by Google. With it, applications can receive message notifications without opening the app, just like iOS. Global Android applications (except mainland China) usually use FCM service to push notifications to users. If you want to receive international applications\' push notifications, you must need it, and if you are using an Android device other than Chinese Mainland version Huawei, Xiaomi, OPPO, Vivo, and Meizu, you can also use it to receive push notifications from a few Chinese applications.</string>
+    <string name="help_whatsfcm">What is FCM?</string>
+    <string name="help_whatsfcm_description">Firebase Cloud Messaging (FCM) is Google\'s unified push notification service for Android. It lets apps deliver notifications even when they are not open, much like on iOS. Most global Android apps (outside Mainland China) rely on FCM to push notifications. You need FCM to receive notifications from international apps, and if your Android device is not a Mainland China Huawei, Xiaomi, OPPO, vivo, or Meizu model, you can also receive push notifications from certain Chinese apps through FCM.</string>
     <string name="help_user_guide">User Guide</string>
-    <string name="help_user_guide_1">1. Cloud symbol: The cloud symbol displayed in the application list indicates that the application has been connected to the Firebase Cloud Messaging (FCM) push service, but this does not mean that the application will definitely use FCM to push messages. Whether the application receives push messages through FCM may depend on the user\'s account region. For example, if the application detects that the user is using an account in the +86 region, it may not push through FCM. After the application receives the notification, enter the FCM log interface, click \"Events\", search for the application\' s package name, and check whether there is any related record.</string>
-    <string name="help_user_guide_2">2. Self-start requirement: FCM push requires the app to be able to start automatically. If the app cannot start automatically, the FCM log interface (You can open it through the floating button in the lower right corner of the main interface of the application) will display an error message similar to "Failed broadcast to xxx.xxx.xxx (app package name)". In order to successfully receive notifications, please allow the app to start automatically in the system settings (customized system for Chinese mainland) or set the battery usage option of the app to "optimize" (such as native system and Samsung One UI, etc.). If it displays something like "Successful broadcast to xxx.xxx.xxx (app package name)", it means the push is successful.</string>
-    <string name="help_user_guide_3">3. Customized systems for Chinese mainland: Some customized systems for Chinese mainland may disconnect the FCM push connection after detecting that they cannot connect to Google. Turning on the proxy for a long time to ensure that you can connect to Google may solve this problem (such as Chinese Mainland version Samsung  One UI).</string>
-    <string name="help_user_guide_4">4. Mainland China connection: In mainland China, FCM can be directly connected. If the connection is not smooth, it may be that your proxy software is proxying the Google FCM connection and do not support long term connection. Since FCM needs to maintain a long connection, the proxy connection time may time out if it is too long, resulting in repeated reconnection. It is recommended to select FCM direct connection in the proxy rules or to change the proxy provider.\n The domain name of FCM is\n
+    <string name="help_user_guide_1">1. Cloud icon: The cloud icon in the app list indicates that the app integrates Firebase Cloud Messaging (FCM), but it does not guarantee that the app will always deliver notifications via FCM. Whether an app uses FCM may depend on your account region—for example, apps that detect a +86 account may choose not to push through FCM. After receiving a notification, open the FCM Diagnostics log, tap \"Events\", and search for the app\'s package name to check for delivery records.</string>
+    <string name="help_user_guide_2">2. Auto-start requirement: FCM requires the target app to be allowed to start in the background. If the app cannot auto-start, the FCM Diagnostics log (accessible via the floating button at the bottom-right of the main screen) will show an error like \"Failed broadcast to xxx.xxx.xxx (package name)\". To receive notifications reliably, enable auto-start in system settings (on Mainland China custom ROMs) or set the app\'s battery usage to \"Optimized\" (e.g., on stock Android and Samsung One UI). A record like \"Successful broadcast to xxx.xxx.xxx (package name)\" confirms successful delivery.</string>
+    <string name="help_user_guide_3">3. Mainland China custom ROMs: Some Mainland China custom ROMs disconnect the FCM persistent connection once they detect Google is unreachable. Keeping a proxy enabled so Google remains accessible can resolve this issue (such as on Mainland China Samsung One UI).</string>
+    <string name="help_user_guide_4">4. Connecting from Mainland China: In most parts of Mainland China, FCM can be reached directly. If the connection is unstable, your proxy app may be routing Google FCM traffic through a server that does not support long-lived connections, causing timeouts and repeated reconnects. It is recommended to configure FCM domains as direct (bypass proxy) or switch proxy providers.\nFCM domains:\n
         alt1-mtalk.google.com\n
         alt2-mtalk.google.com\n
         alt3-mtalk.google.com\n
@@ -39,38 +37,82 @@
         alt8-mtalk.google.com\n
         mtalk.google.com
     </string>
-    <string name="help_copyright_statement_google">Google, Firebase Cloud Messaging, FCM, Android are trademarks of Google Inc.</string>
+    <string name="help_copyright_statement_google">Google, Firebase Cloud Messaging, FCM, and Android are trademarks of Google LLC.</string>
     <string name="detail_title">App Details</string>
     <string name="detail_system_app">System App</string>
+    <string name="app_status_disabled">Disabled</string>
     <string name="detail_push_fcm">FCM Push</string>
-    <string name="detail_push_fcm_supported_desc">This app integrates Google Firebase Cloud Messaging (FCM).</string>
-    <string name="detail_push_fcm_unsupported_desc">No FCM push component was detected in this app.</string>
+    <string name="detail_push_fcm_supported_desc">This app integrates Google FCM push service.</string>
+    <string name="detail_push_fcm_unsupported_desc">No Google FCM push component was detected in this app.</string>
     <string name="detail_push_supported">Supported</string>
     <string name="detail_push_unsupported">Not Supported</string>
     <string name="detail_section_actions">Quick Actions</string>
     <string name="detail_action_battery">Battery Settings</string>
-    <string name="detail_action_battery_desc">Configure Unrestricted, Optimized, or Restricted usage</string>
+    <string name="detail_action_battery_desc">Configure Unrestricted, Optimized, or Restricted battery usage</string>
     <string name="detail_action_store_review">Review on App Store</string>
-    <string name="detail_action_store_review_desc">Request FCM push support (copies a review template)</string>
-    <string name="detail_action_app_info">App Info</string>
-    <string name="detail_action_app_info_desc">Open system app details page</string>
-    <string name="detail_review_template">Please consider supporting Google FCM (Firebase Cloud Messaging) push notifications for better reliability and lower battery usage. Thank you!</string>
-    <string name="detail_review_copied_toast">Review template copied. Paste it in the app store.</string>
+    <string name="detail_action_store_review_desc">Leave a review requesting FCM push support (auto-copies a template)</string>
+    <string name="detail_action_app_info">App System Settings</string>
+    <string name="detail_action_app_info_desc">Open the system app info page</string>
+    <string name="detail_review_template">Please consider supporting Google FCM push notifications for faster delivery and lower background battery usage. Thank you!</string>
+    <string name="detail_review_copied_toast">Review template copied. Paste it in the app store to submit.</string>
     <string name="detail_open_store_failed_toast">Unable to open app store</string>
     <string name="detail_open_settings_failed_toast">Unable to open system settings</string>
+    <string name="detail_copy_package_desc">Copy package name</string>
+    <string name="detail_package_copied_toast">Copied package name: %1$s</string>
     <string name="detail_section_oem_push">Manufacturer Push Support</string>
     <string name="detail_push_huawei">Huawei Push</string>
-    <string name="detail_push_mipush">MiPush</string>
+    <string name="detail_push_mipush">MiPush (Xiaomi Push)</string>
     <string name="detail_push_oppo">OPPO Push</string>
     <string name="detail_push_vivo">vivo Push</string>
     <string name="detail_push_honor">Honor Push</string>
     <string name="detail_push_meizu">Meizu Push</string>
     <string name="list_loading_apps">Scanning installed apps…</string>
     <string name="detail_placeholder_title">Select an App</string>
-    <string name="detail_placeholder_desc">Tap an app from the list to inspect FCM and manufacturer push support.</string>
+    <string name="detail_placeholder_desc">Tap any app in the list on the left to view FCM and manufacturer push support.</string>
     <string name="pane_drag_handle_desc">Drag to switch between list, split, and detail views</string>
     <string name="pane_mode_list">List View</string>
     <string name="pane_mode_split">Split View</string>
     <string name="pane_mode_detail">Detail View</string>
-    <string name="fast_scroll_desc">Quick alphabetical scroll</string>
+    <string name="fast_scroll_desc">Quick alphabetical scrollbar</string>
+    <string name="help_topic_fcm_title">FCM Basics &amp; User Guide</string>
+    <string name="help_topic_fcm_subtitle">What FCM is, cloud icon meaning, auto-start &amp; direct proxy rules</string>
+    <string name="help_topic_cn_push_title">Mainland China Android Push Ecosystem</string>
+    <string name="help_topic_cn_push_subtitle">Third-party aggregator SDKs, OEM system channels &amp; in-house channels</string>
+    <string name="help_topic_samsung_title">Samsung Push Architecture</string>
+    <string name="help_topic_samsung_subtitle">Global/HK/TW vs. Mainland China One UI push differences &amp; caveats</string>
+
+    <string name="help_cn_push_intro">Because Google services are unavailable in Mainland China, the local Android ecosystem relies on a hybrid push architecture combining **third-party aggregator push SDKs** and **OEM system-level push channels**. Beyond **JPush** and **Getui**, commonly used push services fall into three main categories:</string>
+    <string name="help_cn_push_sec1_title">1. Major Third-Party Aggregator Push Services</string>
+    <string name="help_cn_push_sec1_desc">These SDKs provide a unified integration API and automatically aggregate OEM system channels under the hood so notifications still arrive after an app process is killed:</string>
+    <string name="help_cn_push_sec1_b1">**Umeng Push (U-Push):** Alibaba\'s developer service platform. Because many Chinese apps already bundle Umeng Analytics (U-App) or Share SDKs, U-Push adoption is very high.</string>
+    <string name="help_cn_push_sec1_b2">**Tencent Cloud TPNS (formerly XG Push):** Tencent Cloud\'s push service, deeply integrated with the WeChat ecosystem and OEM channels; widely used by games and Tencent-backed apps.</string>
+    <string name="help_cn_push_sec1_b3">**Alibaba Cloud EMAS Push:** Built on Taobao\'s battle-tested Agoo persistent connection channel, offering strong high-concurrency stability and delivery rates.</string>
+    <string name="help_cn_push_sec1_b4">**uni-push:** A unified push service jointly offered by DCloud and Getui, serving as the go-to push solution for cross-platform apps built with `uni-app`.</string>
+    <string name="help_cn_push_sec1_b5">**MobPush (MobTech):** Another widely used third-party aggregator push SDK with solid adoption among small and mid-sized commercial apps.</string>
+
+    <string name="help_cn_push_sec2_title">2. OEM System-Level Push Channels (Core Foundation)</string>
+    <string name="help_cn_push_sec2_desc">Mainstream Chinese apps **never rely solely on a single third-party persistent connection**, because domestic ROMs aggressively kill background processes and sever standalone connections. Consequently, nearly all major apps integrate **built-in OEM system push channels** so the OS can wake and display notifications as long as the device is online—even when the app is completely closed:</string>
+    <string name="help_cn_push_sec2_b1">**Xiaomi Push (MiPush):** The earliest and most mature OEM push channel, supporting Xiaomi/Redmi devices and historically even non-Xiaomi phones.</string>
+    <string name="help_cn_push_sec2_b2">**Huawei Push (HMS Push Kit):** The core push channel for Huawei and older Honor devices, now also evolving across HarmonyOS.</string>
+    <string name="help_cn_push_sec2_b3">**Honor Push:** The independent system-level push channel split out for MagicOS after Honor became independent.</string>
+    <string name="help_cn_push_sec2_b4">**OPPO Push (OPush):** The ColorOS system push channel covering OPPO, OnePlus, and realme devices.</string>
+    <string name="help_cn_push_sec2_b5">**vivo Push (VPush):** The OriginOS system push channel covering vivo and iQOO devices.</string>
+    <string name="help_cn_push_sec2_b6">**Meizu Push (Flyme Push):** The system push channel used on Meizu Flyme devices.</string>
+
+    <string name="help_cn_push_sec3_title">3. In-House Push Channels of Top Tech Giants</string>
+    <string name="help_cn_push_sec3_desc">Super apps typically operate their own **self-built persistent channels** (such as Alibaba\'s **Agoo** and WeChat\'s **Mars**) for millisecond delivery while alive in the background. Once the system reclaims the process, they fall back to **Huawei, Xiaomi, OPPO, vivo, and Honor** OEM system channels to guarantee delivery.</string>
+
+    <string name="help_samsung_intro">Samsung\'s push architecture is unique—it follows a classic \"one setup globally, another in Mainland China\" split:</string>
+    <string name="help_samsung_sec1_title">1. Global / Hong Kong / Taiwan Samsung (Daily Driver)</string>
+    <string name="help_samsung_sec1_desc">In Global, Hong Kong, and Taiwan One UI builds, Samsung ships its own system push service—**SPP (Samsung Push Service)**—though its footprint is minimal. Because these models come with full Google Mobile Services, nearly all global apps (including WeChat, WhatsApp, etc.) use **Google FCM** directly, leaving SPP mainly for Samsung\'s own apps (such as Samsung Members and Galaxy Store).</string>
+    <string name="help_samsung_sec2_title">2. Mainland China Samsung (CHN Firmware)</string>
+    <string name="help_samsung_sec2_desc">To adapt to the GMS-free Mainland China environment, CHN One UI joined China\'s **Unified Push Alliance (UPS)** and offers its own system push channel—**Samsung Push**, which is integrated into major third-party aggregators such as JPush, Getui, Umeng, and Tencent Cloud TPNS.</string>
+    <string name="help_samsung_pain_title">Real-World Pain Points (Why CHN/HK Samsung Receives Chinese App Notifications Less Reliably Than Huawei/Xiaomi/OPPO/vivo):</string>
+    <string name="help_samsung_pain_1" formatted="false">1. **Market Share Gap:** Compared to Huawei, Xiaomi, OPPO, and vivo (each holding 10%–20%+ share in China), Samsung\'s Mainland China market share has long hovered around 1%. As a result, **many small and mid-sized Chinese apps do not bother adapting Samsung\'s CHN push channel** (e.g., CoolApk and IT Home usually prioritize only Huawei, Xiaomi, OPPO, vivo, and Honor).</string>
+    <string name="help_samsung_pain_2">2. **Using Non-CHN Models (HK/KR/US) Directly or Flashing CHN:** On non-CHN firmware (such as HK models), the system activates **Google FCM** by default rather than the CHN domestic system push interface. Chinese apps often strip FCM code or suffer unstable FCM routing, yet cannot call CHN Samsung Push either—so once One UI\'s \"Deep sleeping apps\" kills the background process, notifications stop completely or suffer severe delays.</string>
+    <string name="help_samsung_sec3_title">3. CHN Samsung FCM Behavior &amp; Optimization Tips</string>
+    <string name="help_samsung_sec3_desc">Although CHN Samsung firmware includes the GMS base framework (enabled via \"Google Basic Services\" in Settings), CHN One UI adds connectivity checks and disconnect protection to avoid heavy battery drain from endlessly retrying Google servers without a proxy:</string>
+    <string name="help_samsung_sec3_b1">**No Auto-Reconnect After Disconnect:** Once the system detects that `connectivitycheck.gstatic.com` or Google servers are unreachable, **Google Play services** assumes a Google-free network, proactively cuts the FCM persistent heartbeat, and will not aggressively reconnect in the background. To keep FCM reliable on CHN Samsung devices, keep your proxy active so connectivity checks always pass.</string>
+    <string name="help_samsung_sec3_b2">**Direct Connection (Bypass Proxy) for FCM Domains:** While Google\'s authentication and connectivity check domains are blocked, the core FCM push domains (such as `mtalk.google.com`) and ports `5228-5230` are directly reachable in Mainland China. Setting FCM domains to `DIRECT` (bypass proxy) prevents frequent disconnects caused by proxy node instability and significantly reduces proxy app battery usage.</string>
+    <string name="help_samsung_sec3_b3">**Set FCM-Supported Apps\' Battery to \"Optimized\":** In One UI, setting an FCM-supported overseas app to \"Unrestricted\" can cause the app to maintain its own background connection, wasting battery and risking conflicts. Instead, keep the app on \"Optimized\" (while ensuring **Google Play services** itself is set to \"Unrestricted\"). One UI can then safely reclaim the app\'s background process and hand notification delivery over to the system FCM channel—waking the app via Google Play services when a push arrives for both instant notifications and better battery life.</string>
 </resources>
