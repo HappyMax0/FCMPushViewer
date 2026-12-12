@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FCM 查看器</string>
+    <string name="dialog_title_error">错误</string>
+    <string name="dialog_btn_ok">确认</string>
+    <string name="dialog_msg_missing_gms">请确保您的设备已安装谷歌服务</string>
+    <string name="toolbar_search">搜索</string>
+    <string name="toolbar_exitSearch">关闭</string>
+    <string name="toolbar_more">更多</string>
+    <string name="toolbar_help">帮助</string>
+    <string name="toolbar_back">返回</string>
+    <string name="toolbar_openGcmDiagnostics">打开FCM诊断</string>
+    <string name="toolbar_showSystemApp">显示系统应用</string>
+    <string name="toolbar_showUnsupportApp">显示不支持应用</string>
+    <string name="shortcut_shortlabel_GcmDiagnostics">FCM</string>
+    <string name="shortcut_longlabel_GcmDiagnostics">FCM诊断</string>
+    <string name="shortcut_disable_GcmDiagnostics">FCM不可用</string>
+    <string name="help_text">此APP可以查看用户安装的应用及系统应用中，哪些应用支持谷歌FCM推送，并且可以调出FCM系统日志页面，可以查看FCM连接状态及应用推送记录。\n
+        当成功连上FCM服务器后，还需要打开支持FCM的应用的自启动权限 \n
+        （中国大陆定制系统除了微信等几个白名单APP外，默认都会限制应用自启动，其它地方的Android系统则默认不会限制应用后台运行）。\n
+        您可以点击列表中列出的应用，进入系统的应用信息页，点击“电池”选项，确保状态为“优化”，当状态为“限制”时，FCM将无法拉起应用弹出通知，这是FCM原理决定的，当来通知时，FCM会广播拉起对应应用弹出通知，如果应用按规范开发，当没有消息来的时候，应用会在后台进入缓存，并不会消耗很多电量。\n
+        列表中带有云朵图标的应用支持谷歌fcm推送
+    </string>
+    <string name="help_whatsfcm">什么是FCM？</string>
+    <string name="help_whatsfcm_description">Firebase Cloud Messaging (FCM) 推送服务是谷歌提供的Android平台上的统一通知推送服务，有了它，Android可以像iOS那样，不打开应用，就能收到应用的消息通知。全球Android应用（中国大陆除外）基本都是使用FCM推送通知给用户。如果你要接收国际应用的通知推送，你就必须要用到它，并且如果你是除中国大陆版本华为、小米、OPPO、Vivo、魅族之外的Android设备，你也可以用它接收少数中国应用的通知推送。</string>
+    <string name="help_user_guide">使用说明</string>
+    <string name="help_user_guide_1">1.云朵符号：应用列表中显示的云朵符号表示该应用已接入 Firebase Cloud Messaging (FCM) 推送服务，但这并不意味着应用一定会使用 FCM 推送消息。应用是否通过 FCM 接收推送消息，可能取决于用户的账号地区。例如，该应用检测到用户使用的是 +86 地区的账号，则可能不会通过 FCM 进行推送。可在应用接收到通知后，进入 FCM 日志界面，点击 "Events"，搜索对应应用包名，查看是否有相关记录。</string>
+    <string name="help_user_guide_2">2.自启动需求：FCM推送要求应用能够自启动。如果应用不能自启动，FCM日志界面（可通过应用主界面右下角的悬浮按钮打开）会显示类似于“Failed broadcast to xxx.xxx.xxx (应用包名)”的错误信息。为了成功接收通知，请在系统设置中允许该应用自启动（中国大陆定制系统）或者设置应用的电池使用选项为“优化”（比如类原生系统和三星One UI等）。如果显示类似于“Successful broadcast to xxx.xxx.xxx (应用包名)”，表示推送成功。</string>
+    <string name="help_user_guide_3">3.中国大陆定制系统：某些中国大陆定制系统可能在检测到无法连接Google后，会断开FCM推送连接。长期开启代理确保连的上Google可能能解决此问题（如中国大陆版本系统的三星）。</string>
+    <string name="help_user_guide_4">4.中国大陆连接：在中国大陆多数地区，FCM可以直连。如果连接不畅，可能是您的代理软件代理了Google FCM的连接并且服务器不支持长连接。由于FCM需要保持长连接，代理连接时间过长可能会超时，导致反复重连。建议在代理规则中选择FCM直连或者更换代理提供商。\n FCM的域名为\n
+        alt1-mtalk.google.com\n
+        alt2-mtalk.google.com\n
+        alt3-mtalk.google.com\n
+        alt4-mtalk.google.com\n
+        alt5-mtalk.google.com\n
+        alt6-mtalk.google.com\n
+        alt7-mtalk.google.com\n
+        alt8-mtalk.google.com\n
+        mtalk.google.com
+    </string>
+    <string name="help_copyright_statement_google">Google, Firebase Cloud Messaging, FCM, Android为Google公司的商标</string>
+    <string name="detail_title">应用详情</string>
+    <string name="detail_system_app">系统应用</string>
+    <string name="app_status_disabled">已停用</string>
+    <string name="detail_push_fcm">FCM 推送</string>
+    <string name="detail_push_fcm_supported_desc">该应用已接入 Google FCM 推送服务。</string>
+    <string name="detail_push_fcm_unsupported_desc">未在该应用中检测到 Google FCM 推送组件。</string>
+    <string name="detail_push_supported">支持</string>
+    <string name="detail_push_unsupported">不支持</string>
+    <string name="detail_section_actions">快捷操作</string>
+    <string name="detail_action_battery">电池设置</string>
+    <string name="detail_action_battery_desc">设置无限制、优化或限制后台用电</string>
+    <string name="detail_action_store_review">前往应用商店评论</string>
+    <string name="detail_action_store_review_desc">添加评论，要求支持 FCM 推送（将自动复制评论模板）</string>
+    <string name="detail_action_app_info">应用系统设置</string>
+    <string name="detail_action_app_info_desc">打开系统应用信息页面</string>
+    <string name="detail_review_template">希望支持 Google FCM 推送，以提升通知及时性并降低后台耗电，谢谢！</string>
+    <string name="detail_review_copied_toast">已复制评论模板，请在应用商店粘贴发布</string>
+    <string name="detail_open_store_failed_toast">无法打开应用商店</string>
+    <string name="detail_open_settings_failed_toast">无法打开系统设置</string>
+    <string name="detail_copy_package_desc">复制包名</string>
+    <string name="detail_package_copied_toast">已复制包名：%1$s</string>
+    <string name="detail_section_oem_push">厂商推送支持</string>
+    <string name="detail_push_huawei">华为 Push</string>
+    <string name="detail_push_mipush">MiPush (小米推送)</string>
+    <string name="detail_push_oppo">OPPO Push</string>
+    <string name="detail_push_vivo">vivo Push</string>
+    <string name="detail_push_honor">荣耀 Push</string>
+    <string name="detail_push_meizu">魅族 Push</string>
+    <string name="list_loading_apps">正在扫描已安装应用…</string>
+    <string name="detail_placeholder_title">选择应用</string>
+    <string name="detail_placeholder_desc">点击左侧列表中的任意应用，查看 FCM 与厂商推送支持详情。</string>
+    <string name="pane_drag_handle_desc">拖动切换纯列表、分屏或纯详情视图</string>
+    <string name="pane_mode_list">纯列表</string>
+    <string name="pane_mode_split">分屏显示</string>
+    <string name="pane_mode_detail">纯详情</string>
+    <string name="fast_scroll_desc">快速首字母滚动条</string>
+    <string name="help_topic_fcm_title">FCM 基础与使用说明</string>
+    <string name="help_topic_fcm_subtitle">了解什么是 FCM、云朵图标含义、自启动与代理直连设置</string>
+    <string name="help_topic_cn_push_title">中国大陆安卓推送生态</string>
+    <string name="help_topic_cn_push_subtitle">第三方聚合推送 SDK、手机厂商系统级通道与大厂自研通道介绍</string>
+    <string name="help_topic_samsung_title">三星推送体系解析</string>
+    <string name="help_topic_samsung_subtitle">海外／港台版与国行版三星推送机制差异及实际体验痛点</string>
+
+    <string name="help_cn_push_intro">中国大陆的安卓生态由于无法使用 Google 服务，形成了一套由**第三方聚合推送 SDK** 与 **手机厂商系统级通道** 共同构成的推送体系。除了**极光推送（JPush）**和**个推（Getui）**之外，常用的推送服务主要分为以下几类：</string>
+    <string name="help_cn_push_sec1_title">一、主流第三方聚合推送服务</string>
+    <string name="help_cn_push_sec1_desc">这类服务通常提供统一的接入接口，并在底层自动聚合各大手机厂商的系统级通道，解决 App 进程被杀后无法收消息的问题：</string>
+    <string name="help_cn_push_sec1_b1">**友盟推送（U-Push）：** 阿里巴巴旗下的开发者服务平台。由于很多国内 App 原本就集成了友盟的统计分析（U-App）或分享 SDK，顺带接入 U-Push 的比例非常高。</string>
+    <string name="help_cn_push_sec1_b2">**腾讯云移动推送（TPNS，原腾讯信鸽）：** 腾讯云提供的推送服务，深度整合了微信生态和各大厂商通道，游戏类及腾讯系投资的 App 使用较多。</string>
+    <string name="help_cn_push_sec1_b3">**阿里云移动推送（EMAS Push）：** 阿里云移动研发平台旗下的推送服务，底层依托淘宝系长期打磨的 Agoo 长链接通道，高并发稳定性和到达率表现突出。</string>
+    <string name="help_cn_push_sec1_b4">**uni-push：** 由 DCloud 联合个推推出的统一推送服务，是国内使用 `uni-app` 跨平台框架开发的 App 的首选推送方案。</string>
+    <string name="help_cn_push_sec1_b5">**MobPush（秒验/MobTech 旗下）：** 也是较为常见的第三方聚合推送 SDK，在中小体量商业应用中保有一定份额。</string>
+
+    <string name="help_cn_push_sec2_title">二、手机厂商系统级推送通道（核心底座）</string>
+    <string name="help_cn_push_sec2_desc">现在主流的国内 App **不会只依赖单一的第三方长链接**，因为国产 ROM 杀后台极其严格，App 进程一旦被杀，纯第三方通道就会断联。因此，几乎所有大厂 App 都会接入**各大手机厂商自带的系统级推送通道**（即使 App 彻底关闭，只要手机有网，系统底层服务依然能唤醒并弹出通知）：</string>
+    <string name="help_cn_push_sec2_b1">**小米推送（MiPush）：** 早期开放最早、生态最成熟的厂商通道，不仅支持小米/红米手机，早期甚至允许非小米机型集成。</string>
+    <string name="help_cn_push_sec2_b2">**华为推送（HMS Push Kit）：** 华为及旧款荣耀机型依赖的核心通道，目前也全面向鸿蒙（HarmonyOS）生态演进。</string>
+    <string name="help_cn_push_sec2_b3">**荣耀推送（Honor Push）：** 荣耀独立后拆分出的系统级通道（MagicOS 体系）。</string>
+    <string name="help_cn_push_sec2_b4">**OPPO 推送（OPush）：** 覆盖 OPPO、一加（OnePlus）以及真我（realme）的 ColorOS 系统级通道。</string>
+    <string name="help_cn_push_sec2_b5">**vivo 推送（VPush）：** 覆盖 vivo 及 iQOO 的 OriginOS 系统级通道。</string>
+    <string name="help_cn_push_sec2_b6">**魅族推送（Flyme Push）：** 魅族手机使用的系统推送通道。</string>
+
+    <string name="help_cn_push_sec3_title">三、头部互联网大厂的自研推送通道</string>
+    <string name="help_cn_push_sec3_desc">超级 App 通常拥有自己的**自建长链接通道**（例如阿里系的 **Agoo**、微信的 **Mars**），在 App 处于后台存活状态时直接走自研通道实现毫秒级触达；一旦检测到进程被系统回收，再降级调用上述**华为、小米、OPPO、vivo、荣耀**的厂商系统通道进行兜底推送。</string>
+
+    <string name="help_samsung_intro">三星在推送体系上的情况比较特殊，它是典型的“海外一套，中国大陆另一套”：</string>
+    <string name="help_samsung_sec1_title">1. 海外与港台版三星（主力机情况）</string>
+    <string name="help_samsung_sec1_desc">在海外及港台市场的 One UI 中，三星拥有自己的系统级推送服务 **SPP（Samsung Push Service / 三星推送服务）**，但它的存在感很弱。因为海外版三星完整预装了 Google 服务框架，全球绝大多数 App（包括微信、WhatsApp 等）都直接走 **Google FCM**，只有三星自家的应用（如 Samsung Members、三星应用商店等）才会用到 SPP。</string>
+    <string name="help_samsung_sec2_title">2. 国行版三星（中国大陆市场）</string>
+    <string name="help_samsung_sec2_desc">国行版 One UI 为了适应国内无 Google 服务的环境，也加入了中国大陆的**统一推送联盟（UPS）**，并且有自己的一套系统级推送通道——**三星推送通道（Samsung Push）**，目前已接入了极光、个推、友盟、腾讯云 TPNS 等主流第三方聚合平台。</string>
+    <string name="help_samsung_pain_title">实际体验的痛点（为什么国行/港版三星收国产 App 推送不如华米OV稳）：</string>
+    <string name="help_samsung_pain_1">1. **市场份额差异：** 相比华为、小米、OPPO、vivo 在国内动辄百分之十几到二十几的份额，三星目前在中国大陆的市场份额极低（常年在 1% 左右）。因此，**很多中小型国产 App 根本懒得专门去适配三星的国行推送通道**（例如酷安、IT之家等通常只重点适配“华米OV荣”五大厂商）。</string>
+    <string name="help_samsung_pain_2">2. **港版/韩版/美版刷国行或直接用：** 如果你用的是非国行版三星（比如港版），系统底层默认激活的是 **Google FCM**，而不是国行版的那套本土系统级推送接口。这就导致国产 App 既走不了 FCM（因为国内版 App 普遍阉割了 FCM 代码，或者连接不稳定），又调用不到国行三星的系统通道，一旦 App 后台被 One UI 的“深度休眠”杀掉，通知就会彻底断联或严重延迟。</string>
+    <string name="help_samsung_sec3_title">3. 国行版三星使用 FCM 的机制与优化技巧</string>
+    <string name="help_samsung_sec3_desc">国行版三星系统虽然内置了 GMS 基础框架（可以在设置里开启“Google 基础服务”），但为了防止在无代理环境下持续重试连接 Google 服务器造成严重耗电，国行 One UI 确实加入了连通性检测与断连保护机制：</string>
+    <string name="help_samsung_sec3_b1">**断连不重连机制：** 一旦系统检测到 `connectivitycheck.gstatic.com` 或 Google 服务器无法连通，系统底层的 **Google Play 服务** 会直接判定当前处于无 Google 网络环境，进而主动掐断 FCM 的长连接心跳，且不会在后台主动高频重连。因此，国行三星想要稳定用 FCM，代理必须常开，保证连通性检测始终通过。</string>
+    <string name="help_samsung_sec3_b2">**FCM 域名走直连（绕过代理）的妙处：** 很多人不知道，虽然 Google 的认证和连通性检测域名被屏蔽了，但负责实际推送消息的 FCM 核心连接域名（如 `mtalk.google.com` 等）及其对应的 `5228-5230` 端口在国内其实是可以直接连通的。在代理规则中将 FCM 推送域名设为直连（`DIRECT` / 绕过代理），不仅能避免因为机场/节点波动导致长连接频繁断开重置，还能大幅降低手机端代理软件维持长连接的耗电。</string>
+    <string name="help_samsung_sec3_b3">**手动将支持 FCM 的 App 电池设为“优化”：** 这也是很多玩机老手才知道的关键细节。在 One UI 中，如果把支持 FCM 的海外 App 设为“不受限制”，App 反而会试图在后台自己维持长连接进程，既费电又容易冲突；相反，将 App 电池策略设为默认的“优化”（同时确保 **Google Play 服务** 本身是“不受限制”的），One UI 就会放心地回收该 App 的前台/后台进程，把消息接收完全交由系统底层的 FCM 通道接管——等推送到达时，再由 Google Play 服务唤醒 App 弹出通知，既省电又能实现秒推。</string>
+</resources>
